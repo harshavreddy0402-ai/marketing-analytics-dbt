@@ -1,4 +1,9 @@
 # Marketing campaign analytics with dbt
+
+## Interactive analytics application
+
+Launch the full multi-page workspace with `python3 portal.py`, then open http://127.0.0.1:8766. See [PORTAL.md](PORTAL.md) for setup, data sources, and controls.
+
 Independent AI-assisted portfolio project using synthetic spend and attributed purchase data. The goal is trusted channel KPIs without fanout from joining campaign-day spend to individual conversions.
 
 ```mermaid
