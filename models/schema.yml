@@ -1,0 +1,18 @@
+version: 2
+models:
+  - name: stg_campaign_spend
+    columns:
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: day
+        data_tests: [not_null]
+      - name: channel
+        data_tests: [not_null]
+  - name: stg_conversions
+    columns:
+      - name: conversion_id
+        data_tests: [unique, not_null]
+  - name: mart_channel_performance
+    columns:
+      - name: channel
+        data_tests: [unique, not_null]
