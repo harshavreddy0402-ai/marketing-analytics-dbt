@@ -1,5 +1,11 @@
 # Marketing campaign analytics with dbt
- 
+
+## Break-even analysis
+
+Open [Break-even analysis](http://127.0.0.1:8766/?page=analysis) after starting the portal below.
+Illustrative 40% gross margin before media spend. Contribution excludes overhead and does not measure incrementality. The chart summarizes the snapshot; filters narrow the table and CSV export.
+Run `python3 -m unittest test_decisions test_key_audit` for regression checks.
+
 ## Investigate record quality
 
 Run `python3 portal.py` and open [Key audit](http://127.0.0.1:8766/?page=audit).

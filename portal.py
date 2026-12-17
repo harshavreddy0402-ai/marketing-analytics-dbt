@@ -144,6 +144,33 @@ def inspect_keys(rows, keys):
     return issues
 
 
+
+def decision_rows(rows):
+    groups = defaultdict(Counter)
+    for r in rows:
+        bucket = groups[r["channel"], r["campaign_id"]]
+        bucket["cost"] += int(r["spend_cents"])
+        bucket["sales"] += int(r["revenue_cents"])
+    for (channel, campaign), b in groups.items():
+        # Pool cents before calculating ratios. Zero spend is not infinite ROAS.
+        cost, sales = b["cost"], b["sales"]
+        yield dict(channel=channel, campaign_id=campaign, spend_usd=Decimal(cost)/100,
+                   revenue_usd=Decimal(sales)/100, roas=round(sales/cost, 3) if cost else None,
+                   required_margin=pct(cost, sales),
+                   contribution_usd=(Decimal(sales)*Decimal("0.40")-cost)/100)
+
+
+def add_analysis(app):
+    pages = app["pages"]
+    decisions = list(decision_rows(pages["campaigns"]["rows"]))
+    pages["analysis"] = page("Break-even analysis",
+        "Illustrative 40% gross margin before media spend. Contribution excludes overhead and does not measure incrementality.", rows=decisions, filters=["channel"],
+        charts=[chart("contribution usd by channel (up to 15 groups)",
+                      agg(decisions, "channel", "contribution_usd"), "money")])
+
+    return app
+
+
 def add_audit(app, source, keys):
     pages = app["pages"]
     dataset = pages[source]
@@ -172,7 +199,7 @@ def add_audit(app, source, keys):
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--port",type=int,default=PORT)
     if "configure_args" in globals():configure_args(ap)
-    args=ap.parse_args();app=add_audit(load_project(args), "campaigns", ["day","campaign_id"])
+    args=ap.parse_args();app=add_audit(add_analysis(load_project(args)), "campaigns", ["day","campaign_id"])
     server=ThreadingHTTPServer(("127.0.0.1",args.port),handler(app))
     print(f'{app["name"]}: http://127.0.0.1:{args.port}',flush=True)
     try:server.serve_forever()
